@@ -234,6 +234,77 @@
     countObserver.observe(heroStatsRow);
   }
 
+  // About Section Metrics Counter (0 -> target, supports leading zero padding)
+  const aboutMetricsGrid = document.querySelector('.about-metrics-grid');
+  const metricCounts = document.querySelectorAll('.metric-count');
+
+  if (aboutMetricsGrid && metricCounts.length > 0) {
+    let animatedMetrics = false;
+
+    function formatMetricValue(val, pad) {
+      const str = String(val);
+      return pad > 0 ? str.padStart(pad, '0') : str;
+    }
+
+    function runMetricCounters() {
+      if (animatedMetrics) return;
+      animatedMetrics = true;
+
+      metricCounts.forEach((counter) => {
+        const target = parseInt(counter.getAttribute('data-target'), 10);
+        const pad = parseInt(counter.getAttribute('data-pad') || '0', 10);
+        const duration = 1800; // ms
+        const startTime = performance.now();
+
+        counter.textContent = formatMetricValue(0, pad);
+
+        function tick(now) {
+          const progress = Math.min((now - startTime) / duration, 1);
+          // Smooth ease-out quart
+          const eased = 1 - Math.pow(1 - progress, 4);
+          const current = Math.round(eased * target);
+          counter.textContent = formatMetricValue(current, pad);
+
+          if (progress < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            counter.textContent = formatMetricValue(target, pad);
+          }
+        }
+
+        requestAnimationFrame(tick);
+      });
+    }
+
+    function triggerWhenReady() {
+      // Wait for preloader to fade if user reloads directly on the About section
+      if (preloader && preloader.style.display !== 'none' && !preloader.classList.contains('fade-out')) {
+        const checkPreloader = setInterval(() => {
+          if (preloader.classList.contains('fade-out') || preloader.style.display === 'none') {
+            clearInterval(checkPreloader);
+            runMetricCounters();
+          }
+        }, 80);
+      } else {
+        runMetricCounters();
+      }
+    }
+
+    const aboutMetricsObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !animatedMetrics) {
+            observer.unobserve(entry.target);
+            triggerWhenReady();
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+
+    aboutMetricsObserver.observe(aboutMetricsGrid);
+  }
+
   // ─── 5. Skill Bars Animation ──────────────────────────────
   const skillFills = document.querySelectorAll('.skill-fill');
   const skillObserver = new IntersectionObserver(
@@ -415,6 +486,145 @@
         top: 0,
         behavior: 'smooth'
       });
+    });
+  }
+
+  // ─── 12. Experience Section: Interactive Cards & View Switcher ─
+  const expCards = document.querySelectorAll('.exp-accordion-card');
+  const viewBtns = document.querySelectorAll('.experience-view-toggle .view-btn');
+  const cardsView = document.getElementById('experienceCardsView');
+  const timelineView = document.getElementById('experienceTimelineView');
+
+  if (expCards.length > 0) {
+    const defaultCard = expCards[0];
+    let resetTimer = null;
+
+    function activateExpCard(card) {
+      if (!card || card.classList.contains('active')) return;
+      expCards.forEach((c) => {
+        c.classList.remove('active');
+        c.setAttribute('aria-expanded', 'false');
+      });
+      card.classList.add('active');
+      card.setAttribute('aria-expanded', 'true');
+    }
+
+    function cancelReset() {
+      if (resetTimer) {
+        clearTimeout(resetTimer);
+        resetTimer = null;
+      }
+    }
+
+    function scheduleResetToDefault() {
+      cancelReset();
+      // Smoothly revert to the first card (initial look) when cursor leaves
+      resetTimer = setTimeout(() => {
+        activateExpCard(defaultCard);
+      }, 120);
+    }
+
+    expCards.forEach((card) => {
+      // Hover in: expand the card
+      card.addEventListener('mouseenter', () => {
+        cancelReset();
+        if (window.innerWidth >= 768) {
+          activateExpCard(card);
+        }
+      });
+
+      // Hover out: schedule reset back to default look
+      card.addEventListener('mouseleave', () => {
+        if (window.innerWidth >= 768) {
+          scheduleResetToDefault();
+        }
+      });
+
+      // Click / Tap activation
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.exp-arrow-circle-btn')) return;
+        cancelReset();
+        activateExpCard(card);
+      });
+
+      // Keyboard accessibility (Enter / Space)
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activateExpCard(card);
+        }
+      });
+    });
+
+    // When cursor leaves the entire cards container, reset back to first card
+    if (cardsView) {
+      cardsView.addEventListener('mouseenter', () => {
+        cancelReset();
+      });
+
+      cardsView.addEventListener('mouseleave', () => {
+        if (window.innerWidth >= 768) {
+          scheduleResetToDefault();
+        }
+      });
+    }
+
+    // View Switcher (Interactive Cards vs Timeline View)
+    if (viewBtns.length > 0 && cardsView && timelineView) {
+      viewBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const view = btn.getAttribute('data-view');
+          viewBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          if (view === 'timeline') {
+            cardsView.classList.remove('active');
+            timelineView.classList.add('active');
+          } else {
+            timelineView.classList.remove('active');
+            cardsView.classList.add('active');
+            activateExpCard(defaultCard);
+          }
+        });
+      });
+    }
+  }
+
+  // ─── 13. Day / Night Theme Toggle ─────────────────────────
+  const themeToggle = document.getElementById('themeToggle');
+  const rootEl = document.documentElement;
+
+  function applyTheme(theme) {
+    const isLight = theme === 'light';
+    if (isLight) {
+      rootEl.setAttribute('data-theme', 'light');
+    } else {
+      rootEl.removeAttribute('data-theme');
+    }
+
+    if (themeToggle) {
+      themeToggle.setAttribute('aria-checked', String(isLight));
+      themeToggle.setAttribute(
+        'aria-label',
+        isLight ? 'Switch to Night mode' : 'Switch to Day mode'
+      );
+      themeToggle.setAttribute('title', isLight ? 'Switch to Night mode' : 'Switch to Day mode');
+    }
+  }
+
+  if (themeToggle) {
+    let savedTheme = 'dark';
+    try {
+      savedTheme = localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark';
+    } catch (e) {}
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+      const nextTheme = rootEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyTheme(nextTheme);
+      try {
+        localStorage.setItem('portfolio-theme', nextTheme);
+      } catch (e) {}
     });
   }
 
