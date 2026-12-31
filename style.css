@@ -2701,25 +2701,29 @@ button {
   overflow: hidden;
 }
 
-/* Top Atmospheric CTA Banner */
+/* Top Atmospheric Unified Banner + 4-Column Footer */
 .footer-cta-banner {
   position: relative;
   width: 100%;
-  min-height: 410px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
   overflow: hidden;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.footer-unified-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
 }
 
 .footer-cta-bg {
   position: absolute;
   inset: 0;
   background-size: cover;
-  background-position: center 62%;
+  background-position: center 45%;
   background-repeat: no-repeat;
-  filter: brightness(0.92) contrast(1.05);
+  filter: brightness(0.88) contrast(1.06);
   z-index: 0;
 }
 
@@ -2727,8 +2731,8 @@ button {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(5, 5, 8, 0.72) 0%, rgba(5, 5, 8, 0.12) 32%, rgba(5, 5, 8, 0.25) 70%, rgba(5, 5, 8, 0.94) 100%),
-    linear-gradient(90deg, rgba(5, 5, 8, 0.55) 0%, rgba(5, 5, 8, 0.1) 25%, rgba(5, 5, 8, 0.15) 75%, rgba(5, 5, 8, 0.48) 100%);
+    linear-gradient(180deg, rgba(5, 5, 8, 0.72) 0%, rgba(5, 5, 8, 0.14) 24%, rgba(5, 5, 8, 0.42) 56%, rgba(5, 5, 8, 0.84) 84%, rgba(5, 5, 8, 0.96) 100%),
+    linear-gradient(90deg, rgba(5, 5, 8, 0.56) 0%, rgba(5, 5, 8, 0.14) 25%, rgba(5, 5, 8, 0.18) 75%, rgba(5, 5, 8, 0.5) 100%);
   pointer-events: none;
   z-index: 1;
 }
@@ -2741,7 +2745,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  padding: 4.5rem 0;
+  padding: 4.5rem 0 2.75rem;
   width: 92%;
   max-width: 1380px;
 }
@@ -2822,83 +2826,16 @@ button {
 
 .footer-cta-desc {
   font-size: 0.96rem;
-  color: rgba(235, 235, 245, 0.82);
+  color: rgba(235, 235, 245, 0.84);
   max-width: 460px;
   line-height: 1.65;
-  margin-bottom: 2rem;
+  margin-bottom: 0;
 }
 
-.footer-cta-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.95rem;
-  flex-wrap: wrap;
-}
-
-.footer-cta-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.85rem 1.75rem;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, #ff7b00 0%, #ff4500 100%);
-  color: #ffffff;
-  font-size: 0.88rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  border: 1px solid rgba(255, 200, 140, 0.45);
-  box-shadow: 0 0 28px rgba(255, 95, 0, 0.5), 0 8px 20px rgba(0, 0, 0, 0.35);
-  transition: all 0.35s var(--ease-smooth);
-}
-
-.footer-cta-btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 38px rgba(255, 105, 0, 0.72), 0 12px 26px rgba(0, 0, 0, 0.45);
-}
-
-.footer-cta-arrow {
-  transition: transform 0.3s ease;
-}
-
-.footer-cta-btn-primary:hover .footer-cta-arrow {
-  transform: translateX(4px);
-}
-
-.footer-cta-btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.85rem 1.5rem;
-  border-radius: var(--radius-pill);
-  background: rgba(12, 12, 18, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 0.84rem;
-  font-weight: 500;
-  transition: all 0.3s var(--ease-smooth);
-}
-
-.footer-cta-btn-ghost svg {
-  width: 16px;
-  height: 16px;
-  color: var(--fire-1);
-  flex-shrink: 0;
-}
-
-.footer-cta-btn-ghost:hover {
-  border-color: rgba(255, 120, 40, 0.55);
-  background: rgba(24, 18, 16, 0.78);
-  color: #ffffff;
-  transform: translateY(-2px);
-}
-
-/* Main 4-Column Footer Grid */
+/* Main 4-Column Footer Grid (unified inside banner) */
 .footer-main-section {
-  background: rgba(5, 5, 8, 0.96);
-  padding: 3.75rem 0 3.25rem;
+  background: transparent;
+  padding: 2.5rem 0 3.75rem;
 }
 
 .footer-main-grid {
@@ -3218,12 +3155,8 @@ a.footer-connect-item:hover {
 }
 
 @media (max-width: 600px) {
-  .footer-cta-banner {
-    min-height: 360px;
-  }
-
   .footer-cta-inner {
-    padding: 3rem 0;
+    padding: 3rem 0 1.75rem;
   }
 
   .footer-cta-card {
@@ -3231,14 +3164,8 @@ a.footer-connect-item:hover {
     width: 100%;
   }
 
-  .footer-cta-btn-ghost {
-    font-size: 0.78rem;
-    padding: 0.75rem 1.1rem;
-    word-break: break-all;
-  }
-
   .footer-main-section {
-    padding: 2.75rem 0 2.5rem;
+    padding: 2rem 0 2.75rem;
   }
 
   .footer-main-grid {
@@ -4340,42 +4267,44 @@ html[data-theme="light"] .form-status-msg.success {
   color: #059669;
 }
 
-/* Footer & Scroll To Top */
+/* Footer & Scroll To Top (keep unified dark eclipse canvas readable in Day mode) */
 html[data-theme="light"] .footer {
-  background: #f0ede7;
-  border-top-color: rgba(20, 20, 32, 0.08);
+  background: #050508;
+  border-top-color: rgba(20, 20, 32, 0.14);
 }
 
 html[data-theme="light"] .footer-main-section {
-  background: #efece6;
+  background: transparent;
 }
 
-html[data-theme="light"] .footer-col:not(:last-child)::after {
-  background: linear-gradient(180deg, rgba(20, 20, 32, 0.02) 0%, rgba(20, 20, 32, 0.1) 25%, rgba(20, 20, 32, 0.1) 75%, rgba(20, 20, 32, 0.02) 100%);
-}
-
+html[data-theme="light"] .footer-wordmark .logo-text,
 html[data-theme="light"] .footer-group-title,
 html[data-theme="light"] a.footer-connect-item:hover {
-  color: #14141d;
+  color: #ffffff;
+}
+
+html[data-theme="light"] .footer-tagline,
+html[data-theme="light"] .footer-links-split a,
+html[data-theme="light"] .footer-connect-item {
+  color: rgba(225, 225, 238, 0.78);
 }
 
 html[data-theme="light"] .connect-icon {
-  color: #4e4e62;
+  color: rgba(255, 255, 255, 0.68);
 }
 
-html[data-theme="light"] .foot-soc-btn {
-  border-color: rgba(20, 20, 32, 0.12);
-  box-shadow: 0 5px 14px rgba(20, 20, 32, 0.14);
+html[data-theme="light"] .footer-col:not(:last-child)::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.12) 25%, rgba(255, 255, 255, 0.12) 75%, rgba(255, 255, 255, 0.02) 100%);
 }
 
 html[data-theme="light"] .footer-quote-card {
-  border-color: rgba(20, 20, 32, 0.14);
-  box-shadow: 0 12px 28px rgba(20, 20, 32, 0.16);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
 }
 
 html[data-theme="light"] .footer-bottom-bar {
-  background: #e8e4dc;
-  border-top-color: rgba(20, 20, 32, 0.08);
+  background: rgba(3, 3, 6, 0.98);
+  border-top-color: rgba(255, 255, 255, 0.06);
 }
 
 html[data-theme="light"] .scroll-to-top-btn {
